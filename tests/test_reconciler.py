@@ -52,3 +52,6 @@ def test_idempotent_ingestion_and_hitl_flow() -> None:
     approved = engine.review_exception(review.match_id, approve=True, reviewer="cfo_lead")
     assert approved.status == MatchStatus.APPROVED
     assert len(engine.get_exceptions()) == 0
+
+    # Re-running should not create duplicate matches
+    assert engine.reconcile() == []

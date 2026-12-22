@@ -29,8 +29,27 @@ class ReconciliationEngine:
         return True
 
     def reconcile(self) -> list[MatchResult]:
-        banks = [e for e in self._events.values() if e.source == SourceType.BANK]
-        procs = [e for e in self._events.values() if e.source == SourceType.PROCESSOR]
+        matched_banks = {
+            m.bank_event_id
+            for m in self._matches.values()
+            if m.bank_event_id is not None and m.status != MatchStatus.REJECTED
+        }
+        matched_procs = {
+            m.processor_event_id
+            for m in self._matches.values()
+            if m.processor_event_id is not None and m.status != MatchStatus.REJECTED
+        }
+
+        banks = [
+            e
+            for e in self._events.values()
+            if e.source == SourceType.BANK and e.external_id not in matched_banks
+        ]
+        procs = [
+            e
+            for e in self._events.values()
+            if e.source == SourceType.PROCESSOR and e.external_id not in matched_procs
+        ]
         used_procs: set[str] = set()
         results: list[MatchResult] = []
 
